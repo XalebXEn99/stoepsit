@@ -103,18 +103,16 @@ test('Stoepsit Hour is the default, the slider cycles themes, and dark mode keep
     });
   });
   expect(Math.min(...contrast)).toBeGreaterThanOrEqual(4.5);
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await page.evaluate(() => localStorage.getItem('stoepsit-theme'))).toBe('dark');
-  await page.locator('#theme-toggle').click();
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'stoepsit');
+  await expect(page.locator('html')).toHaveAttribute('data-hour', 'evening');
   for (const hour of ['day', 'evening', 'night']) {
     await page.locator(`#hour-bar [data-hour="${hour}"]`).click();
     await expect(page.locator('html')).toHaveAttribute('data-hour', hour);
   }
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.locator('html')).toHaveAttribute('data-hour', 'night');
-  await page.locator('#hour-bar [data-hour="auto"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-hour', 'evening');
   await page.locator('#theme-toggle').click();
   await page.locator('#theme-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -146,16 +144,19 @@ test('theme storage failures are explicit and do not prevent the toggle working'
   expect(errors).toEqual([]);
 });
 
-test('new visitors land on Evening and Stoepsit Hour follows the clock once night arrives', async ({ page }) => {
+test('every visit lands on Stoepsit Hour Evening, even after a saved light choice, and follows the clock once night arrives', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('stoepsit-theme', 'light');
+    localStorage.setItem('stoepsit-hour', 'day');
+  });
   await page.clock.install({ time: new Date(2026, 10, 4, 23, 59) });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'stoepsit');
   await expect(page.locator('html')).toHaveAttribute('data-hour', 'evening');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#c9472a');
-  expect(await page.evaluate(() => localStorage.getItem('stoepsit-hour'))).toBeNull();
   await page.clock.fastForward('02:00');
   await expect(page.locator('html')).toHaveAttribute('data-hour', 'night');
   await expect(page.locator('#hour-bar [data-hour="auto"]')).toHaveAttribute('aria-pressed', 'true');
-  expect(await page.evaluate(() => localStorage.getItem('stoepsit-hour'))).toBe('auto');
   await page.clock.fastForward('06:00:00');
   await expect(page.locator('html')).toHaveAttribute('data-hour', 'day');
 });

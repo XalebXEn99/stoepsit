@@ -7,21 +7,10 @@
   const themeColours = { light: '#f5f2e9', dark: '#141c17', day: '#b7c4d0', evening: '#c9472a', night: '#120f30' };
   const thumbIcons = { light: '#i-sun', dark: '#i-moon', stoepsit: '#i-acacia' };
 
-  function read(key, allowed) {
-    try {
-      const saved = localStorage.getItem(key);
-      return allowed.includes(saved) ? saved : null;
-    } catch (error) {
-      console.warn('Theme preferences cannot be read from this browser:', error);
-      return null;
-    }
-  }
-
-  let preference = read(themeKey, themes);
-  const savedHour = read(hourKey, hourModes);
-  // New visitors land on Evening; once their clock reaches night, it follows the clock.
-  let landingEvening = savedHour === null;
-  let hourMode = savedHour ?? 'evening';
+  // Every visit lands on Stoepsit Hour Evening; once the clock reaches night, it follows the clock.
+  let preference = null;
+  let landingEvening = true;
+  let hourMode = 'evening';
 
   const currentTheme = () => preference ?? 'stoepsit';
   const nextTheme = theme => themes[(themes.indexOf(theme) + 1) % themes.length];
@@ -37,7 +26,6 @@
     if (landingEvening && hourAt() === 'night') {
       landingEvening = false;
       hourMode = 'auto';
-      try { localStorage.setItem(hourKey, 'auto'); } catch { /* the switch still applies for this visit */ }
     }
     return hourMode === 'auto' ? hourAt() : hourMode;
   }
