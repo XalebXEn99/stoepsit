@@ -1,0 +1,81 @@
+name: Update music and publish website
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md']
+  workflow_dispatch:
+  schedule:
+    # 10:00 South African time. Only the first Friday passes the date gate.
+    - cron: '0 8 * * 5'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stoepsit-pages
+  cancel-in-progress: false
+
+jobs:
+  first-friday:
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.check.outputs.publish }}
+    steps:
+      - name: Check the monthly release day
+        id: check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" != "schedule" ] || [ "$(date -u +%d)" -le 7 ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "Not the first Friday. No catalogue requests or deployment."
+          fi
+
+  build:
+    needs: first-friday
+    if: needs.first-friday.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Refresh Apple Music releases
+        if: github.event_name != 'push'
+        run: npm run update
+      - run: npm test
+      - run: npm run build
+      - name: Save updated catalogue
+        if: github.event_name != 'push'
+        run: |
+          if ! git diff --quiet -- data/releases.json || [ -n "$(git ls-files --others --exclude-standard assets/covers)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/releases.json assets/covers
+            git commit -m "Update Stoepsit Stone release catalogue"
+            git push
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
