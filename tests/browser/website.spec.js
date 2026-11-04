@@ -68,12 +68,24 @@ test('updated branding, SVG decoration, creator credit, hidden scrollbar and com
   expect(loaded).toBe(songs.length);
 });
 
-test('dark mode follows the system, persists a choice, and keeps all mobile surfaces readable', async ({ page }) => {
+test('Stoepsit Hour is the default, the slider cycles themes, and dark mode keeps mobile surfaces readable', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
+  await page.clock.install({ time: new Date(2026, 10, 4, 13, 0) });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'stoepsit');
+  await expect(page.locator('html')).toHaveAttribute('data-hour', 'evening');
+  await expect(page.locator('#hour-bar')).toBeVisible();
+  await expect(page.locator('#hour-bar [data-hour="evening"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#hour-status')).toHaveCount(0);
+  await expect(page.locator('.release-sticker')).toHaveCount(0);
   await expect(page.locator('#theme-toggle')).toHaveAttribute('aria-label', 'Switch to light mode');
-  await expect(page.locator('#theme-icon')).toHaveAttribute('href', '#i-sun');
+  await page.locator('#theme-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('#hour-bar')).toBeHidden();
+  await page.locator('#theme-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#theme-toggle')).toHaveAttribute('aria-label', 'Switch to Stoepsit Hour');
+  await expect(page.locator('#theme-icon')).toHaveAttribute('href', '#i-moon');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#141c17');
   await expect(page.locator('.release-card')).toHaveCount(songs.length);
   const contrast = await page.evaluate(() => {
@@ -91,15 +103,21 @@ test('dark mode follows the system, persists a choice, and keeps all mobile surf
     });
   });
   expect(Math.min(...contrast)).toBeGreaterThanOrEqual(4.5);
-  await page.locator('#theme-toggle').click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.locator('#theme-toggle').click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.emulateMedia({ colorScheme: 'light' });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await page.evaluate(() => localStorage.getItem('stoepsit-theme'))).toBe('dark');
+  await page.locator('#theme-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'stoepsit');
+  for (const hour of ['day', 'evening', 'night']) {
+    await page.locator(`#hour-bar [data-hour="${hour}"]`).click();
+    await expect(page.locator('html')).toHaveAttribute('data-hour', hour);
+  }
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveAttribute('data-hour', 'night');
+  await page.locator('#hour-bar [data-hour="auto"]').click();
+  await page.locator('#theme-toggle').click();
+  await page.locator('#theme-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.locator('#cover-play').click();
   await expect(page.locator('#player')).toBeVisible();
   await expect(page.locator('#player-toggle')).toHaveCSS('color', 'rgb(245, 242, 233)');
@@ -123,9 +141,46 @@ test('theme storage failures are explicit and do not prevent the toggle working'
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator('#theme-toggle').click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('#toast')).toContainText('could not save the preference');
   expect(errors).toEqual([]);
+});
+
+test('new visitors land on Evening and Stoepsit Hour follows the clock once night arrives', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 10, 4, 23, 59) });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveAttribute('data-hour', 'evening');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#c9472a');
+  expect(await page.evaluate(() => localStorage.getItem('stoepsit-hour'))).toBeNull();
+  await page.clock.fastForward('02:00');
+  await expect(page.locator('html')).toHaveAttribute('data-hour', 'night');
+  await expect(page.locator('#hour-bar [data-hour="auto"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => localStorage.getItem('stoepsit-hour'))).toBe('auto');
+  await page.clock.fastForward('06:00:00');
+  await expect(page.locator('html')).toHaveAttribute('data-hour', 'day');
+});
+
+test('songs switch between tile and list views and the band introduction reflects the catalogue', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.release-card')).toHaveCount(songs.length);
+  await expect(page.locator('.preview-note')).toHaveText('Press play for a free Spotify preview.');
+  await expect(page.getByText('Start with something new.')).toHaveCount(0);
+  await expect(page.locator('#release-grid')).not.toHaveClass(/is-list/);
+  await page.getByRole('button', { name: 'List view', exact: true }).click();
+  await expect(page.locator('#release-grid')).toHaveClass(/is-list/);
+  await expect(page.getByRole('button', { name: 'List view', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  const [cardHeight, cardWidth] = await page.locator('.release-card').first().evaluate(node => [node.offsetHeight, node.offsetWidth]);
+  expect(cardHeight).toBeLessThan(cardWidth / 2);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#release-grid')).toHaveClass(/is-list/);
+  await page.getByRole('button', { name: 'Tile view', exact: true }).click();
+  await expect(page.locator('#release-grid')).not.toHaveClass(/is-list/);
+  const genres = new Set(songs.map(song => song.genre).filter(Boolean));
+  await expect(page.locator('.about-copy')).toContainText('independent South African band');
+  await expect(page.locator('#stat-songs')).toHaveText(String(songs.length));
+  await expect(page.locator('#stat-genres')).toHaveText(String(genres.size));
+  await expect(page.locator('#genre-tags li')).toHaveCount(genres.size);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test('refresh always starts at the top while section links still work', async ({ page }) => {
@@ -138,7 +193,7 @@ test('refresh always starts at the top while section links still work', async ({
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   expect(new URL(page.url()).hash).toBe('');
   expect(new URL(page.url()).search).toBe('?visit=test');
-  await page.locator('.site-header a[href="#music"]').click();
+  await page.locator('a[href="#music"]:visible').filter({ hasNotText: 'Skip' }).first().click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);

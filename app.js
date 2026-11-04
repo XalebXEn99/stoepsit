@@ -10,7 +10,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
 }
 const $ = id => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const state = { releases: [], songs: [], featured: [], slide: 0, type: 'all', year: 'all', query: '' };
+const state = { releases: [], songs: [], featured: [], slide: 0, type: 'all', year: 'all', query: '', view: 'tiles' };
 const audio = new Audio();
 audio.id = 'preview-audio';
 audio.hidden = true;
@@ -164,8 +164,38 @@ function releaseCard(release, index) {
   title.append(titleLink);
   const links = element('div', 'card-links');
   links.append(streamingLinks(release));
-  card.append(artWrap, meta, title, links);
+  const number = element('span', 'card-index', String(index + 1).padStart(2, '0'));
+  number.setAttribute('aria-hidden', 'true');
+  card.append(number, artWrap, meta, title, links);
   return card;
+}
+
+function setView(view, persist = true) {
+  state.view = view === 'list' ? 'list' : 'tiles';
+  $('release-grid').classList.toggle('is-list', state.view === 'list');
+  for (const button of document.querySelectorAll('.view-option')) {
+    button.setAttribute('aria-pressed', String(button.dataset.view === state.view));
+  }
+  if (!persist) return;
+  try {
+    localStorage.setItem('stoepsit-view', state.view);
+  } catch (error) {
+    console.warn('Song layout preference could not be saved:', error);
+  }
+}
+
+function renderAbout() {
+  const counts = new Map();
+  for (const song of state.songs) {
+    if (song.genre) counts.set(song.genre, (counts.get(song.genre) ?? 0) + 1);
+  }
+  const genres = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([genre]) => genre);
+  const since = state.songs.reduce((first, song) => (song.releaseDate < first ? song.releaseDate : first), state.songs[0].releaseDate);
+  $('stat-songs').textContent = String(state.songs.length);
+  $('stat-genres').textContent = String(genres.length);
+  $('stat-since').textContent = since.slice(0, 4);
+  $('about-stats').hidden = false;
+  $('genre-tags').replaceChildren(...genres.map(genre => element('li', '', genre)));
 }
 
 function renderCatalogue() {
@@ -315,6 +345,15 @@ for (const button of document.querySelectorAll('.filter')) {
 }
 $('search').addEventListener('input', event => { state.query = event.target.value; applyFilters(); });
 $('year-filter').addEventListener('change', event => { state.year = event.target.value; applyFilters(); });
+for (const button of document.querySelectorAll('.view-option')) {
+  button.addEventListener('click', () => setView(button.dataset.view));
+}
+try {
+  setView(localStorage.getItem('stoepsit-view'), false);
+} catch (error) {
+  console.warn('Song layout preference cannot be read from this browser:', error);
+  setView('tiles', false);
+}
 
 async function loadCatalogue(refresh = false) {
   if (loading) return;
@@ -338,6 +377,7 @@ async function loadCatalogue(refresh = false) {
     if (!years.includes(state.year)) state.year = 'all';
     $('year-filter').value = state.year;
     $('updated-at').textContent = `Catalogue checked ${dateFormat.format(new Date(data.updatedAt))}`;
+    renderAbout();
     $('catalogue-error').hidden = true;
     renderDots();
     renderFeatured();
