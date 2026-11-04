@@ -5,7 +5,7 @@ import { validateCatalogue } from '../catalogue.mjs';
 
 const root = new URL('../', import.meta.url);
 const output = new URL('../dist/', import.meta.url);
-for (const path of ['app.js', 'catalogue.mjs']) {
+for (const path of ['app.js', 'catalogue.mjs', 'theme.js']) {
   execFileSync(process.execPath, ['--check', fileURLToPath(new URL(path, root))], { stdio: 'inherit' });
 }
 const catalogue = validateCatalogue(JSON.parse(await readFile(new URL('data/releases.json', root), 'utf8')));
@@ -15,7 +15,7 @@ for (const release of catalogue.releases) {
   if (image[0] !== 0xff || image[1] !== 0xd8) throw new Error(`Cover image missing or invalid: ${release.title}`);
 }
 await mkdir(output, { recursive: true });
-for (const path of ['index.html', 'styles.css', 'app.js', 'catalogue.mjs', 'assets', 'data']) {
+for (const path of ['index.html', 'styles.css', 'app.js', 'theme.js', 'catalogue.mjs', 'assets', 'data']) {
   await cp(new URL(path, root), new URL(path, output), { recursive: true });
 }
 await writeFile(new URL('.nojekyll', output), '');

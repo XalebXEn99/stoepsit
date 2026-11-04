@@ -2,6 +2,8 @@
 
 A warm, music-first artist website with all 66 songs across 57 releases, locally stored cover artwork, a three-release carousel, animated vinyl, search, and year and format filters. Free Spotify previews play for the top three and advance automatically to the next when each preview ends. No ticketing, merchandise, tracking, or mailing-list backend.
 
+The header theme toggle switches between light and dark mode. The initial theme follows the operating system until a choice is saved locally; theme changes are shared between tabs. Icons and decorations are SVG rather than emoji glyphs. The scrollbar is hidden without disabling mouse-wheel, touch, or keyboard scrolling. Refreshing starts at the top and clears section anchors while preserving query parameters; navigation links still scroll to their sections normally. The listening section includes verified Spotify, Apple Music, Deezer, and Tidal links. The footer credits the site's creator, XalebXEn99, with a GitHub profile link.
+
 ## Local development
 
 Requires Node.js 22 or newer.

@@ -1,6 +1,13 @@
 import { validateCatalogue, visibleReleases, filterReleases } from './catalogue.mjs';
 
 document.documentElement.classList.add('js');
+if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+  history.scrollRestoration = 'manual';
+  history.replaceState(history.state, '', location.pathname + location.search);
+  const resetScroll = () => window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  resetScroll();
+  window.addEventListener('pageshow', resetScroll, { once: true });
+}
 const $ = id => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const state = { releases: [], songs: [], featured: [], slide: 0, type: 'all', year: 'all', query: '' };

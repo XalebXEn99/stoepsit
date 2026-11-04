@@ -7,10 +7,10 @@ const releases = visibleReleases(catalogue.releases);
 const songs = visibleReleases(catalogue.songs);
 
 test.beforeEach(async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
 });
 
-test('real catalogue, carousel controls, filters, pagination, and platform links', async ({ page }) => {
+test('real catalogue, carousel controls, filters, and platform links', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -41,8 +41,107 @@ test('real catalogue, carousel controls, filters, pagination, and platform links
   await expect(page.locator('.release-card')).toHaveCount(albumCount);
   await expect(page.locator('.spotify-card')).toHaveAttribute('href', catalogue.artist.spotifyPlaylistUrl);
   await expect(page.locator('.apple-card')).toHaveAttribute('href', catalogue.artist.appleMusicUrl);
+  await expect(page.locator('.deezer-card')).toHaveAttribute('href', 'https://www.deezer.com/artist/200889577');
+  await expect(page.locator('.tidal-card')).toHaveAttribute('href', 'https://tidal.com/artist/37263666');
   expect(errors).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('updated branding, SVG decoration, creator credit, hidden scrollbar and complete artwork', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.release-card')).toHaveCount(songs.length);
+  await expect(page.locator('#hero-heading')).toHaveText('Pure Stoepsit.Pure Stone.');
+  await expect(page.locator('.hero-description')).toHaveText('New sounds. Familiar feelings.');
+  await expect(page.locator('.ticker')).toHaveCount(0);
+  await expect(page.locator('.creator-credit a')).toHaveAttribute('href', 'https://github.com/XalebXEn99');
+  expect(await page.locator('.listen-asterisk').evaluate(node => node.namespaceURI)).toBe('http://www.w3.org/2000/svg');
+  expect(await page.locator('body').textContent()).not.toMatch(/[\u{1F000}-\u{1FAFF}\u2700-\u27BF\uFE0F]/u);
+  expect(await page.locator('html').evaluate(node => getComputedStyle(node).scrollbarWidth)).toBe('none');
+  await page.mouse.move(10, 400);
+  await page.mouse.wheel(0, 500);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+  const loaded = await page.locator('.card-art').evaluateAll(async images => {
+    images.forEach(image => { image.loading = 'eager'; });
+    await Promise.all(images.map(image => image.decode()));
+    return images.filter(image => image.naturalWidth > 0).length;
+  });
+  expect(loaded).toBe(songs.length);
+});
+
+test('dark mode follows the system, persists a choice, and keeps all mobile surfaces readable', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#theme-toggle')).toHaveAttribute('aria-label', 'Switch to light mode');
+  await expect(page.locator('#theme-icon')).toHaveAttribute('href', '#i-sun');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#141c17');
+  await expect(page.locator('.release-card')).toHaveCount(songs.length);
+  const contrast = await page.evaluate(() => {
+    const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
+    const luminance = color => rgb(color).map(channel => {
+      const value = channel / 255;
+      return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+    }).reduce((total, value, index) => total + value * [.2126, .7152, .0722][index], 0);
+    return [...document.querySelectorAll('.hero-description, .preview-note, .card-meta, .platform-card small, .creator-credit')].map(node => {
+      let surface = node;
+      while (getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)') surface = surface.parentElement;
+      const foreground = luminance(getComputedStyle(node).color);
+      const background = luminance(getComputedStyle(surface).backgroundColor);
+      return (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05);
+    });
+  });
+  expect(Math.min(...contrast)).toBeGreaterThanOrEqual(4.5);
+  await page.locator('#theme-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.locator('#theme-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => localStorage.getItem('stoepsit-theme'))).toBe('dark');
+  await page.locator('#cover-play').click();
+  await expect(page.locator('#player')).toBeVisible();
+  await expect(page.locator('#player-toggle')).toHaveCSS('color', 'rgb(245, 242, 233)');
+  await page.locator('#player-close').click();
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.locator('.site-header').evaluate(node => [...node.querySelectorAll('a, button')].every(child => {
+      const rect = child.getBoundingClientRect();
+      return getComputedStyle(child).display === 'none' || rect.right <= innerWidth;
+    }))).toBe(true);
+  }
+});
+
+test('theme storage failures are explicit and do not prevent the toggle working', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    Storage.prototype.getItem = () => { throw new Error('Storage blocked for test'); };
+    Storage.prototype.setItem = () => { throw new Error('Storage blocked for test'); };
+  });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#theme-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#toast')).toContainText('could not save the preference');
+  expect(errors).toEqual([]);
+});
+
+test('refresh always starts at the top while section links still work', async ({ page }) => {
+  await page.goto('/?visit=test#music', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.release-card')).toHaveCount(songs.length);
+  await page.locator('#music').scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.release-card')).toHaveCount(songs.length);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  expect(new URL(page.url()).hash).toBe('');
+  expect(new URL(page.url()).search).toBe('?visit=test');
+  await page.locator('.site-header a[href="#music"]').click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
 
 test('Spotify previews play on click, advance through the top three, and close cleanly', async ({ page }) => {
@@ -102,10 +201,11 @@ test('vinyl slides substantially out and in, pops on slide changes, and introduc
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#featured-title')).toHaveText(releases[0].title);
-  await expect(page.locator('.vinyl-motion')).not.toHaveClass(/changing/);
-  const positions = await page.locator('.vinyl-motion').evaluate(node => {
+  await expect.poll(() => page.locator('.vinyl-motion').evaluate(node => getComputedStyle(node).animationName)).toBe('vinyl-reveal');
+  const positions = await page.locator('.vinyl-motion').evaluate(async node => {
     const animation = node.getAnimations()[0];
     animation.pause();
+    await animation.ready;
     const width = node.getBoundingClientRect().width;
     animation.currentTime = 2200;
     const tucked = new DOMMatrix(getComputedStyle(node).transform).m41;
