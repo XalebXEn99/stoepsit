@@ -6,9 +6,23 @@
     "spotifyPlaylistUrl": "https://open.spotify.com/playlist/4VCVKUJDHIv7yVdUx8pzea",
     "spotifyArtistUrl": "https://open.spotify.com/artist/1Y0tUKRTGtclzVuhYsOyxG"
   },
-  "updatedAt": "2026-11-04T01:28:20.683Z",
+  "updatedAt": "2026-11-06T08:13:34.545Z",
   "source": "Apple Music catalogue, South Africa; Spotify public embed previews",
   "releases": [
+    {
+      "id": 1875248444,
+      "title": "Darling",
+      "type": "Single",
+      "releaseDate": "2026-11-06T08:00:00Z",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/34/f2/c1/34f2c154-9632-b3ff-010f-68591cb66c8e/859730821238_cover.jpg/600x600bb.jpg",
+      "appleMusicUrl": "https://music.apple.com/za/album/darling-single/1875248444?uo=4",
+      "spotifyUrl": "https://open.spotify.com/track/1BJ5H6KUuQv0wJRWLqnNSp",
+      "previewUrl": "https://p.scdn.co/mp3-preview/53d29b5741f5e852144b7d01f1b8cf3c2d26a265",
+      "genre": "Pop",
+      "trackCount": 1,
+      "previewSource": "Spotify",
+      "cover": "./assets/covers/1875248444.jpg"
+    },
     {
       "id": 1875245334,
       "title": "Marching Orders",
@@ -809,6 +823,22 @@
     }
   ],
   "songs": [
+    {
+      "id": 1875248444,
+      "title": "Darling",
+      "type": "Single",
+      "releaseDate": "2026-11-06T08:00:00Z",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/34/f2/c1/34f2c154-9632-b3ff-010f-68591cb66c8e/859730821238_cover.jpg/600x600bb.jpg",
+      "appleMusicUrl": "https://music.apple.com/za/album/darling/1875248444?i=1875248449&uo=4",
+      "spotifyUrl": "https://open.spotify.com/track/1BJ5H6KUuQv0wJRWLqnNSp",
+      "previewUrl": "https://p.scdn.co/mp3-preview/53d29b5741f5e852144b7d01f1b8cf3c2d26a265",
+      "genre": "Pop",
+      "trackCount": 1,
+      "releaseId": 1875248444,
+      "trackId": 1875248449,
+      "previewSource": "Spotify",
+      "cover": "./assets/covers/1875248444.jpg"
+    },
     {
       "id": 1875245334,
       "title": "Marching Orders",
