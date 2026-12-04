@@ -6,9 +6,23 @@
     "spotifyPlaylistUrl": "https://open.spotify.com/playlist/4VCVKUJDHIv7yVdUx8pzea",
     "spotifyArtistUrl": "https://open.spotify.com/artist/1Y0tUKRTGtclzVuhYsOyxG"
   },
-  "updatedAt": "2026-11-06T08:13:34.545Z",
+  "updatedAt": "2026-12-04T08:12:39.802Z",
   "source": "Apple Music catalogue, South Africa; Spotify public embed previews",
   "releases": [
+    {
+      "id": 1875250199,
+      "title": "Lady of Grace",
+      "type": "Single",
+      "releaseDate": "2026-12-04T08:00:00Z",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/cc/1a/c2/cc1ac2b0-9985-56cd-e199-1cd2c79e5af6/859730821948_cover.jpg/600x600bb.jpg",
+      "appleMusicUrl": "https://music.apple.com/za/album/lady-of-grace-single/1875250199?uo=4",
+      "spotifyUrl": "https://open.spotify.com/track/5vZJGIuhaMHv8PhNrnhj06",
+      "previewUrl": "https://p.scdn.co/mp3-preview/ce6a23cf50eabdc73ab3c569acba32e01c4154f0",
+      "genre": "Pop",
+      "trackCount": 1,
+      "previewSource": "Spotify",
+      "cover": "./assets/covers/1875250199.jpg"
+    },
     {
       "id": 1875248444,
       "title": "Darling",
@@ -618,11 +632,11 @@
       "releaseDate": "2023-08-04T07:00:00Z",
       "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/d3/ac/87/d3ac8748-23f0-8f71-ddd0-a4afb4b85597/859775710429_cover.jpg/600x600bb.jpg",
       "appleMusicUrl": "https://music.apple.com/za/album/kalahari-love-single/1696447865?uo=4",
-      "spotifyUrl": "https://open.spotify.com/search/Stoepsit%20Stone%20Kalahari%20Love",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/b9/76/e8/b976e8f2-442f-20c8-514c-f0c32852e892/mzaf_12704992850496870042.plus.aac.p.m4a",
+      "spotifyUrl": "https://open.spotify.com/track/2ICbyxkilaHzjrdESndODb",
+      "previewUrl": "https://p.scdn.co/mp3-preview/1be09f63b1d5f65639c4a3c40047006c9ab9049e",
       "genre": "Alternative",
       "trackCount": 1,
-      "previewSource": "Apple Music",
+      "previewSource": "Spotify",
       "cover": "./assets/covers/1696447865.jpg"
     },
     {
@@ -716,11 +730,11 @@
       "releaseDate": "2023-04-21T07:00:00Z",
       "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/b3/92/b4/b392b455-c8b8-f839-5e70-f25d4218e95b/859771994403_cover.jpg/600x600bb.jpg",
       "appleMusicUrl": "https://music.apple.com/za/album/altyd-daar-ep/1679522927?uo=4",
-      "spotifyUrl": "https://open.spotify.com/track/4JRK7BWyjFU5irYxpGqm3L",
-      "previewUrl": "https://p.scdn.co/mp3-preview/70547f42f8c8976a9ac4df693cc516e77a2e4c6d",
+      "spotifyUrl": "https://open.spotify.com/search/Stoepsit%20Stone%20Altyd%20Daar",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/08/a0/ad/08a0ad74-aa61-c294-4cc8-c2472edf2b6d/mzaf_5578855558282286668.plus.aac.p.m4a",
       "genre": "Dance",
       "trackCount": 6,
-      "previewSource": "Spotify",
+      "previewSource": "Apple Music",
       "cover": "./assets/covers/1679522927.jpg"
     },
     {
@@ -823,6 +837,22 @@
     }
   ],
   "songs": [
+    {
+      "id": 1875250199,
+      "title": "Lady of Grace",
+      "type": "Single",
+      "releaseDate": "2026-12-04T08:00:00Z",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/cc/1a/c2/cc1ac2b0-9985-56cd-e199-1cd2c79e5af6/859730821948_cover.jpg/600x600bb.jpg",
+      "appleMusicUrl": "https://music.apple.com/za/album/lady-of-grace/1875250199?i=1875250208&uo=4",
+      "spotifyUrl": "https://open.spotify.com/track/5vZJGIuhaMHv8PhNrnhj06",
+      "previewUrl": "https://p.scdn.co/mp3-preview/ce6a23cf50eabdc73ab3c569acba32e01c4154f0",
+      "genre": "Pop",
+      "trackCount": 1,
+      "releaseId": 1875250199,
+      "trackId": 1875250208,
+      "previewSource": "Spotify",
+      "cover": "./assets/covers/1875250199.jpg"
+    },
     {
       "id": 1875248444,
       "title": "Darling",
@@ -1518,13 +1548,13 @@
       "releaseDate": "2023-08-04T07:00:00Z",
       "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/d3/ac/87/d3ac8748-23f0-8f71-ddd0-a4afb4b85597/859775710429_cover.jpg/600x600bb.jpg",
       "appleMusicUrl": "https://music.apple.com/za/album/kalahari-love/1696447865?i=1696447866&uo=4",
-      "spotifyUrl": "https://open.spotify.com/search/Stoepsit%20Stone%20Kalahari%20Love",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/b9/76/e8/b976e8f2-442f-20c8-514c-f0c32852e892/mzaf_12704992850496870042.plus.aac.p.m4a",
+      "spotifyUrl": "https://open.spotify.com/track/2ICbyxkilaHzjrdESndODb",
+      "previewUrl": "https://p.scdn.co/mp3-preview/1be09f63b1d5f65639c4a3c40047006c9ab9049e",
       "genre": "Alternative",
       "trackCount": 1,
       "releaseId": 1696447865,
       "trackId": 1696447866,
-      "previewSource": "Apple Music",
+      "previewSource": "Spotify",
       "cover": "./assets/covers/1696447865.jpg"
     },
     {
@@ -1646,13 +1676,13 @@
       "releaseDate": "2023-04-21T07:00:00Z",
       "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/b3/92/b4/b392b455-c8b8-f839-5e70-f25d4218e95b/859771994403_cover.jpg/600x600bb.jpg",
       "appleMusicUrl": "https://music.apple.com/za/album/homies-in-the-house/1679522927?i=1679523118&uo=4",
-      "spotifyUrl": "https://open.spotify.com/track/09pw7jtqrE9yR6qI9ZJI2D",
-      "previewUrl": "https://p.scdn.co/mp3-preview/a2569c13b53b34c1268dee2ff4878b6e3dd45765",
+      "spotifyUrl": "https://open.spotify.com/search/Stoepsit%20Stone%20Homies%20in%20the%20House",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/c8/14/e3/c814e3b4-cc83-372c-95cd-d5d4d12bc51f/mzaf_3803299748949698804.plus.aac.p.m4a",
       "genre": "Dance",
       "trackCount": 6,
       "releaseId": 1679522927,
       "trackId": 1679523118,
-      "previewSource": "Spotify",
+      "previewSource": "Apple Music",
       "cover": "./assets/covers/1679522927.jpg"
     },
     {
@@ -1662,13 +1692,13 @@
       "releaseDate": "2023-04-21T07:00:00Z",
       "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/b3/92/b4/b392b455-c8b8-f839-5e70-f25d4218e95b/859771994403_cover.jpg/600x600bb.jpg",
       "appleMusicUrl": "https://music.apple.com/za/album/die-groot-rock-steady/1679522927?i=1679523107&uo=4",
-      "spotifyUrl": "https://open.spotify.com/track/0u70Rmw5Ed4sq5o0Yfd8vA",
-      "previewUrl": "https://p.scdn.co/mp3-preview/ae20d9700831dee049ef03a93b4053a90b7caaec",
+      "spotifyUrl": "https://open.spotify.com/search/Stoepsit%20Stone%20Die%20Groot%20Rock%20Steady",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/6f/03/fc/6f03fc3c-8f81-e44d-896b-bbf7a9ac36d0/mzaf_13298617963809324307.plus.aac.p.m4a",
       "genre": "Dance",
       "trackCount": 6,
       "releaseId": 1679522927,
       "trackId": 1679523107,
-      "previewSource": "Spotify",
+      "previewSource": "Apple Music",
       "cover": "./assets/covers/1679522927.jpg"
     },
     {
@@ -1694,13 +1724,13 @@
       "releaseDate": "2023-04-21T07:00:00Z",
       "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/b3/92/b4/b392b455-c8b8-f839-5e70-f25d4218e95b/859771994403_cover.jpg/600x600bb.jpg",
       "appleMusicUrl": "https://music.apple.com/za/album/altyd-daar/1679522927?i=1679522944&uo=4",
-      "spotifyUrl": "https://open.spotify.com/track/4JRK7BWyjFU5irYxpGqm3L",
-      "previewUrl": "https://p.scdn.co/mp3-preview/70547f42f8c8976a9ac4df693cc516e77a2e4c6d",
+      "spotifyUrl": "https://open.spotify.com/search/Stoepsit%20Stone%20Altyd%20Daar",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/df/d4/87/dfd487cb-7873-6a87-27f5-9b5788e645b8/mzaf_10996013555968749005.plus.aac.p.m4a",
       "genre": "Dance",
       "trackCount": 6,
       "releaseId": 1679522927,
       "trackId": 1679522944,
-      "previewSource": "Spotify",
+      "previewSource": "Apple Music",
       "cover": "./assets/covers/1679522927.jpg"
     },
     {
@@ -1710,13 +1740,13 @@
       "releaseDate": "2023-04-21T07:00:00Z",
       "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/b3/92/b4/b392b455-c8b8-f839-5e70-f25d4218e95b/859771994403_cover.jpg/600x600bb.jpg",
       "appleMusicUrl": "https://music.apple.com/za/album/hand-aan-hand/1679522927?i=1679522935&uo=4",
-      "spotifyUrl": "https://open.spotify.com/track/2ZJgmkKt6Nls3Jdo350f8L",
-      "previewUrl": "https://p.scdn.co/mp3-preview/335753dce1f84b3874ce0364e322f53ef2f40ce4",
+      "spotifyUrl": "https://open.spotify.com/search/Stoepsit%20Stone%20Hand%20Aan%20Hand",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/08/a0/ad/08a0ad74-aa61-c294-4cc8-c2472edf2b6d/mzaf_5578855558282286668.plus.aac.p.m4a",
       "genre": "Dance",
       "trackCount": 6,
       "releaseId": 1679522927,
       "trackId": 1679522935,
-      "previewSource": "Spotify",
+      "previewSource": "Apple Music",
       "cover": "./assets/covers/1679522927.jpg"
     },
     {
